@@ -27,7 +27,11 @@
   var linkWhats = function (txt) { return "https://wa.me/" + C.whatsapp + "?text=" + encodeURIComponent(txt); };
   $$(".js-whats").forEach(function (a) {
     a.href = linkWhats(C.mensagemPadrao); a.target = "_blank"; a.rel = "noopener";
-    a.addEventListener("click", function () { pixel("Contact"); });
+    a.addEventListener("click", function (e) {
+      /* Quem já montou uma lista vai para a gaveta, para não perder os itens */
+      if (totalItens()) { e.preventDefault(); abrirLista(); }
+      else pixel("Contact");
+    });
   });
   $$(".js-ig").forEach(function (a) { a.href = "https://www.instagram.com/" + C.instagram + "/"; });
   $("#ano").textContent = new Date().getFullYear();
@@ -40,11 +44,24 @@
 
   /* ---------- Menu mobile ---------- */
   var btnMenu = $("#btnMenu"), menu = $("#menu");
+  function fecharMenu(devolveFoco) {
+    if (!menu.classList.contains("aberto")) return;
+    menu.classList.remove("aberto"); btnMenu.setAttribute("aria-expanded", "false");
+    btnMenu.setAttribute("aria-label", "Abrir menu");
+    if (devolveFoco) btnMenu.focus();
+  }
   btnMenu.addEventListener("click", function () {
     var abre = !menu.classList.contains("aberto");
-    menu.classList.toggle("aberto", abre); btnMenu.setAttribute("aria-expanded", abre);
+    if (!abre) { fecharMenu(false); return; }
+    menu.classList.add("aberto"); btnMenu.setAttribute("aria-expanded", "true");
+    btnMenu.setAttribute("aria-label", "Fechar menu");
+    var primeiro = $("a", menu); if (primeiro) setTimeout(function () { primeiro.focus(); }, 50);
   });
-  $$("a", menu).forEach(function (a) { a.addEventListener("click", function () { menu.classList.remove("aberto"); btnMenu.setAttribute("aria-expanded", "false"); }); });
+  $$("a", menu).forEach(function (a) { a.addEventListener("click", function () { fecharMenu(false); }); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && menu.classList.contains("aberto")) fecharMenu(true); });
+  document.addEventListener("click", function (e) {
+    if (menu.classList.contains("aberto") && !menu.contains(e.target) && !btnMenu.contains(e.target)) fecharMenu(false);
+  });
 
   /* ---------- Estado dos filtros ---------- */
   var params = new URLSearchParams(location.search);
@@ -57,10 +74,11 @@
 
   /* ---------- Ocasiões ---------- */
   $("#listaOcasioes").innerHTML = C.ocasioes.map(function (o) {
-    return '<button class="ocasiao" type="button" data-ocasiao="' + esc(o.id) + '">' + icone(o.icone) +
-      "<h3>" + esc(o.nome) + "</h3><p>" + esc(o.texto) + '</p><span class="ver">Ver produtos →</span></button>';
+    return '<article class="ocasiao">' + icone(o.icone) +
+      "<h3>" + esc(o.nome) + "</h3><p>" + esc(o.texto) + "</p>" +
+      '<button class="ver" type="button" data-ocasiao="' + esc(o.id) + '">Ver produtos<span class="sr-only"> de ' + esc(o.nome) + '</span> <span aria-hidden="true">→</span></button></article>';
   }).join("");
-  $$(".ocasiao").forEach(function (b) {
+  $$(".ocasiao .ver").forEach(function (b) {
     b.addEventListener("click", function () {
       estado.ocasiao = b.dataset.ocasiao; estado.tipo = ""; estado.busca = ""; $("#busca").value = "";
       render(); $("#catalogo").scrollIntoView();
@@ -103,9 +121,9 @@
     });
   }
 
-  function foto(p, cls) {
+  function foto(p, decorativa) {
     return p.foto
-      ? '<img src="img/produtos/' + esc(p.foto) + '" alt="' + esc(p.nome) + '" loading="lazy"' + (cls ? ' class="' + cls + '"' : "") + ">"
+      ? '<img src="img/produtos/' + esc(p.foto) + '" alt="' + (decorativa ? "" : esc(p.nome)) + '" loading="lazy">'
       : '<div class="ilustra">' + icone(p.icone) + "<span>Sob encomenda</span></div>";
   }
 
@@ -124,9 +142,9 @@
       "<p>" + esc(p.resumo) + "</p>" +
       '<span class="card-min">' + textoMinimo(p) + "</span>" +
       '<div class="card-acoes">' +
-      '<div class="qtd"><button type="button" data-menos aria-label="Diminuir">−</button>' +
+      '<div class="qtd"><button type="button" data-menos aria-label="Diminuir quantidade de ' + esc(p.nome) + '">−</button>' +
       '<input type="number" inputmode="numeric" min="1" value="' + (na || minimo(p)) + '" aria-label="Quantidade de ' + esc(p.nome) + '">' +
-      '<button type="button" data-mais aria-label="Aumentar">+</button></div>' +
+      '<button type="button" data-mais aria-label="Aumentar quantidade de ' + esc(p.nome) + '">+</button></div>' +
       '<button class="add' + (na ? " na-lista" : "") + '" type="button" data-add>' + (na ? "Na lista ✓" : "Adicionar") + "</button>" +
       "</div></div></article>";
   }
@@ -200,14 +218,18 @@
   }
 
   /* ---------- Aviso ---------- */
-  var tAviso;
+  /* Fica 6 s na tela e pausa enquanto o mouse ou o foco estiver nele */
+  var tAviso, elAviso = $("#aviso");
+  function agendaFimAviso() { clearTimeout(tAviso); tAviso = setTimeout(function () { elAviso.classList.remove("ver"); }, 6000); }
   function aviso(msg, comBotao) {
-    var el = $("#aviso");
-    el.innerHTML = esc(msg) + (comBotao ? '<button type="button">Ver lista</button>' : "");
-    if (comBotao) $("button", el).addEventListener("click", abrirLista);
-    el.classList.add("ver"); clearTimeout(tAviso);
-    tAviso = setTimeout(function () { el.classList.remove("ver"); }, 3200);
+    elAviso.innerHTML = esc(msg) + (comBotao ? '<button type="button">Ver lista</button>' : "");
+    if (comBotao) $("button", elAviso).addEventListener("click", function () { elAviso.classList.remove("ver"); abrirLista(); });
+    elAviso.classList.add("ver"); agendaFimAviso();
   }
+  elAviso.addEventListener("mouseenter", function () { clearTimeout(tAviso); });
+  elAviso.addEventListener("focusin", function () { clearTimeout(tAviso); });
+  elAviso.addEventListener("mouseleave", function () { if (elAviso.classList.contains("ver") && !elAviso.contains(document.activeElement)) agendaFimAviso(); });
+  elAviso.addEventListener("focusout", function () { if (elAviso.classList.contains("ver")) agendaFimAviso(); });
 
   /* ---------- Modal ---------- */
   var modal = $("#modal");
@@ -219,12 +241,12 @@
       '<span class="card-tags">' + esc(nomeTipo[p.tipo]) + "</span>" +
       '<h2 id="modalTitulo">' + esc(p.nome) + "</h2>" +
       "<p>" + esc(p.resumo) + "</p>" +
-      "<h4>Personalize com</h4><div class=\"pills\">" + (p.personaliza || []).map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</div>" +
-      "<h4>Ideal para</h4><div class=\"pills\">" + p.ocasioes.map(function (o) { return "<span>" + esc(nomeOcasiao[o]) + "</span>"; }).join("") + "</div>" +
+      "<h3>Personalize com</h3><div class=\"pills\">" + (p.personaliza || []).map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</div>" +
+      "<h3>Ideal para</h3><div class=\"pills\">" + p.ocasioes.map(function (o) { return "<span>" + esc(nomeOcasiao[o]) + "</span>"; }).join("") + "</div>" +
       '<p class="card-min">' + textoMinimo(p) + " · valores no orçamento</p>" +
-      '<div class="card-acoes"><div class="qtd"><button type="button" data-menos aria-label="Diminuir">−</button>' +
-      '<input type="number" inputmode="numeric" min="1" value="' + (na || minimo(p)) + '" aria-label="Quantidade">' +
-      '<button type="button" data-mais aria-label="Aumentar">+</button></div>' +
+      '<div class="card-acoes"><div class="qtd"><button type="button" data-menos aria-label="Diminuir quantidade de ' + esc(p.nome) + '">−</button>' +
+      '<input type="number" inputmode="numeric" min="1" value="' + (na || minimo(p)) + '" aria-label="Quantidade de ' + esc(p.nome) + '">' +
+      '<button type="button" data-mais aria-label="Aumentar quantidade de ' + esc(p.nome) + '">+</button></div>' +
       '<button class="add" type="button" data-add-modal>' + (na ? "Atualizar na lista" : "Adicionar à lista") + "</button></div>" +
       '<a class="btn btn-linha" target="_blank" rel="noopener" href="' + linkWhats("Olá, Perolise! Vi no site o item \"" + p.nome + "\" e quero um orçamento.") + '">Perguntar sobre este item</a>' +
       "</div>";
@@ -241,31 +263,55 @@
   modal.addEventListener("click", function (e) { if (e.target === modal || e.target.closest("[data-fechar]")) modal.close(); });
 
   /* ---------- Gaveta ---------- */
-  var gaveta = $("#gaveta"), veu = $("#veu");
+  /* Fechada: inert (fora do Tab e do leitor de tela). Aberta: diálogo com foco preso,
+     Esc fecha e o foco volta para quem abriu. */
+  var gaveta = $("#gaveta"), veu = $("#veu"), quemAbriu = null;
+  function focaveis() {
+    return $$('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])', gaveta)
+      .filter(function (el) { return !el.hidden && el.offsetParent !== null; });
+  }
   function abrirLista() {
-    gaveta.classList.add("aberta"); gaveta.setAttribute("aria-hidden", "false"); veu.hidden = false;
+    if (gaveta.classList.contains("aberta")) return;
+    quemAbriu = document.activeElement;
+    fecharMenu(false);
+    gaveta.inert = false; gaveta.removeAttribute("inert");
+    gaveta.classList.add("aberta"); veu.hidden = false;
     document.body.style.overflow = "hidden"; setTimeout(function () { $("#fecharLista").focus(); }, 50);
   }
   function fecharLista() {
-    gaveta.classList.remove("aberta"); gaveta.setAttribute("aria-hidden", "true"); veu.hidden = true;
-    document.body.style.overflow = ""; $("#abrirLista").focus();
+    if (!gaveta.classList.contains("aberta")) return;
+    gaveta.classList.remove("aberta"); gaveta.inert = true; gaveta.setAttribute("inert", ""); veu.hidden = true;
+    document.body.style.overflow = "";
+    var volta = quemAbriu && document.contains(quemAbriu) && quemAbriu !== document.body && !elAviso.contains(quemAbriu) ? quemAbriu : $("#abrirLista");
+    volta.focus(); quemAbriu = null;
   }
   $("#abrirLista").addEventListener("click", abrirLista);
   $("#fecharLista").addEventListener("click", fecharLista);
   veu.addEventListener("click", fecharLista);
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && gaveta.classList.contains("aberta")) fecharLista(); });
+  document.addEventListener("keydown", function (e) {
+    if (!gaveta.classList.contains("aberta")) return;
+    if (e.key === "Escape") { e.preventDefault(); fecharLista(); return; }
+    if (e.key !== "Tab") return;
+    var f = focaveis(); if (!f.length) return;
+    var primeiro = f[0], ultimo = f[f.length - 1];
+    if (!gaveta.contains(document.activeElement)) { e.preventDefault(); primeiro.focus(); }
+    else if (e.shiftKey && document.activeElement === primeiro) { e.preventDefault(); ultimo.focus(); }
+    else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primeiro.focus(); }
+  });
 
   function atualizarLista() {
     var ids = Object.keys(lista);
     $("#contador").textContent = ids.length;
+    $("#contador").hidden = !ids.length;
+    $("#abrirLista").setAttribute("aria-label", "Abrir lista de orçamento" + (ids.length ? ", " + ids.length + (ids.length === 1 ? " item" : " itens") : ", vazia"));
     $("#listaVazia").hidden = ids.length > 0;
     $("#itensLista").innerHTML = ids.map(function (id) {
       var p = porId[id];
-      return '<li class="item" data-id="' + esc(id) + '"><div class="item-img">' + foto(p) + "</div>" +
-        "<div><strong>" + esc(p.nome) + '</strong><div class="qtd"><button type="button" data-menos aria-label="Diminuir">−</button>' +
+      return '<li class="item" data-id="' + esc(id) + '"><div class="item-img">' + foto(p, true) + "</div>" +
+        "<div><strong>" + esc(p.nome) + '</strong><div class="qtd"><button type="button" data-menos aria-label="Diminuir quantidade de ' + esc(p.nome) + '">−</button>' +
         '<input type="number" inputmode="numeric" min="1" value="' + lista[id] + '" aria-label="Quantidade de ' + esc(p.nome) + '">' +
-        '<button type="button" data-mais aria-label="Aumentar">+</button></div></div>' +
-        '<button class="remover" type="button" data-remover>Remover</button></li>';
+        '<button type="button" data-mais aria-label="Aumentar quantidade de ' + esc(p.nome) + '">+</button></div></div>' +
+        '<button class="remover" type="button" data-remover aria-label="Remover ' + esc(p.nome) + ' da lista">Remover</button></li>';
     }).join("");
   }
   ligaQtd($("#itensLista"), function (input, v) {
@@ -276,6 +322,7 @@
     if (!e.target.closest("[data-remover]")) return;
     var id = e.target.closest(".item").dataset.id;
     delete lista[id]; salvar(); atualizarLista();
+    ($("[data-remover]", $("#itensLista")) || $("#fecharLista")).focus();
     $$('.card[data-id="' + id + '"] [data-add]').forEach(function (b) { b.textContent = "Adicionar"; b.classList.remove("na-lista"); });
   });
 

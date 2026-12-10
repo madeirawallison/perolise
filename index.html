@@ -38,18 +38,19 @@
 </head>
 <body>
 
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <a class="skip" href="#catalogo">Pular para o catálogo</a>
 
-<div class="faixa" aria-label="Destaques">
+<div class="faixa">
   <div class="faixa-trilho">
-    <span>Confecção própria</span><i>✦</i>
-    <span>Entrega em BH e região</span><i>✦</i>
-    <span>Orçamento rápido pelo WhatsApp</span><i>✦</i>
-    <span>Arte aprovada antes de produzir</span><i>✦</i>
-    <span>Confecção própria</span><i>✦</i>
-    <span>Entrega em BH e região</span><i>✦</i>
-    <span>Orçamento rápido pelo WhatsApp</span><i>✦</i>
-    <span>Arte aprovada antes de produzir</span><i>✦</i>
+    <span>Confecção própria</span><i aria-hidden="true">✦</i>
+    <span>Entrega em BH e região</span><i aria-hidden="true">✦</i>
+    <span>Orçamento rápido pelo WhatsApp</span><i aria-hidden="true">✦</i>
+    <span>Arte aprovada antes de produzir</span><i aria-hidden="true">✦</i>
+    <span aria-hidden="true">Confecção própria</span><i aria-hidden="true">✦</i>
+    <span aria-hidden="true">Entrega em BH e região</span><i aria-hidden="true">✦</i>
+    <span aria-hidden="true">Orçamento rápido pelo WhatsApp</span><i aria-hidden="true">✦</i>
+    <span aria-hidden="true">Arte aprovada antes de produzir</span><i aria-hidden="true">✦</i>
   </div>
 </div>
 
@@ -66,10 +67,10 @@
       <a href="#trabalhos">Trabalhos</a>
       <a href="#duvidas">Dúvidas</a>
     </nav>
-    <button class="btn-lista" id="abrirLista" type="button" aria-label="Abrir lista de orçamento">
+    <button class="btn-lista" id="abrirLista" type="button" aria-label="Abrir lista de orçamento" aria-haspopup="dialog" aria-controls="gaveta">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
       <span class="btn-lista-txt">Orçamento</span>
-      <b class="contador" id="contador">0</b>
+      <b class="contador" id="contador" hidden>0</b>
     </button>
     <button class="btn-menu" id="btnMenu" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu">
       <span></span><span></span>
@@ -77,7 +78,7 @@
   </div>
 </header>
 
-<main>
+<main id="conteudo" tabindex="-1">
 
 <!-- HERO -->
 <section class="hero">
@@ -98,9 +99,9 @@
     </div>
 
     <div class="hero-vitrine" aria-hidden="true">
-      <div class="arco arco-1"><img src="img/produtos/taca-vinho.jpg" alt=""></div>
-      <div class="arco arco-2"><img src="img/produtos/kit-garrafa-caderno.jpg" alt=""></div>
-      <div class="arco arco-3"><img src="img/produtos/caneca-sorriso.jpg" alt=""></div>
+      <div class="arco arco-1"><img src="img/produtos/taca-vinho.jpg" alt="" width="420" height="420"></div>
+      <div class="arco arco-2"><img src="img/produtos/kit-garrafa-caderno.jpg" alt="" width="330" height="330"></div>
+      <div class="arco arco-3"><img src="img/produtos/caneca-sorriso.jpg" alt="" width="228" height="228"></div>
       <div class="perola-grande"></div>
       <div class="perola-pequena"></div>
       <p class="selo-giro">
@@ -188,8 +189,8 @@
 <section class="secao">
   <div class="container dif">
     <div class="dif-foto">
-      <img src="img/produtos/caixa-placa.jpg" alt="Caixas presente vermelhas com placa de homenagem gravada" loading="lazy">
-      <img src="img/produtos/kit-maternar.jpg" alt="Kit de evento com xícara, taça, espelho e pincéis personalizados" loading="lazy">
+      <img src="img/produtos/caixa-placa.jpg" alt="Caixas presente vermelhas com placa de homenagem gravada" loading="lazy" width="180" height="240">
+      <img src="img/produtos/kit-maternar.jpg" alt="Kit de evento com xícara, taça, espelho e pincéis personalizados" loading="lazy" width="450" height="450">
     </div>
     <div class="dif-txt">
       <p class="sobretitulo">Por que Perolise</p>
@@ -213,11 +214,11 @@
       <h2>Lembranças que <em>já emocionaram</em></h2>
     </header>
     <div class="galeria">
-      <figure class="g-alta"><img src="img/produtos/caneca-mousepad.jpg" alt="Caneca e mouse pad com foto e arte floral" loading="lazy"><figcaption>Kit para lançamento de livro</figcaption></figure>
-      <figure><img src="img/produtos/kit-garrafa-caderno.jpg" alt="Garrafa térmica e caderno com logo gravado" loading="lazy"><figcaption>Kit corporativo</figcaption></figure>
-      <figure><img src="img/produtos/caneca-preta.jpg" alt="Caneca preta com arte dourada" loading="lazy"><figcaption>Caneca para imersão</figcaption></figure>
-      <figure><img src="img/produtos/cadernos.jpg" alt="Cadernos com capa personalizada" loading="lazy"><figcaption>Cadernos personalizados</figcaption></figure>
-      <figure><img src="img/produtos/evento-mesa.jpg" alt="Salão de evento com sacolinhas de boas-vindas nas cadeiras" loading="lazy"><figcaption>Boas-vindas em evento</figcaption></figure>
+      <figure class="g-alta"><img src="img/produtos/caneca-mousepad.jpg" alt="Caneca e mouse pad com foto e arte floral" loading="lazy" width="450" height="450"><figcaption>Kit para lançamento de livro</figcaption></figure>
+      <figure><img src="img/produtos/kit-garrafa-caderno.jpg" alt="Garrafa térmica e caderno com logo gravado" loading="lazy" width="330" height="330"><figcaption>Kit corporativo</figcaption></figure>
+      <figure><img src="img/produtos/caneca-preta.jpg" alt="Caneca preta com arte dourada" loading="lazy" width="360" height="228"><figcaption>Caneca para imersão</figcaption></figure>
+      <figure><img src="img/produtos/cadernos.jpg" alt="Cadernos com capa personalizada" loading="lazy" width="198" height="263"><figcaption>Cadernos personalizados</figcaption></figure>
+      <figure><img src="img/produtos/evento-mesa.jpg" alt="Salão de evento com sacolinhas de boas-vindas nas cadeiras" loading="lazy" width="172" height="239"><figcaption>Boas-vindas em evento</figcaption></figure>
     </div>
     <blockquote class="depo">
       <p>“Ficou lindo. Seu trabalho é muito especial.”</p>
@@ -263,17 +264,18 @@
       <p class="rodape-slogan">Lembranças que conectam emoções</p>
     </div>
     <div>
-      <h3>Contato</h3>
+      <h2>Contato</h2>
       <p><a class="js-whats" href="#">WhatsApp (31) 98428-1979</a></p>
       <p><a class="js-ig" href="#" target="_blank" rel="noopener">Instagram @perolisepersonalizados</a></p>
     </div>
     <div>
-      <h3>Atendimento</h3>
+      <h2>Atendimento</h2>
       <p>Belo Horizonte e região</p>
       <p>Orçamentos pelo WhatsApp</p>
     </div>
   </div>
   <p class="rodape-fim">© <span id="ano"></span> Perolise Presentes e Personalizados</p>
+  <p class="rodape-credito"><a href="https://www.instagram.com/twestrategiadigital/" target="_blank" rel="noopener">Layout e desenvolvimento por @twestrategiadigital</a></p>
 </footer>
 
 <!-- WhatsApp flutuante -->
@@ -289,7 +291,7 @@
 
 <!-- Lista de orçamento -->
 <div class="veu" id="veu" hidden></div>
-<aside class="gaveta" id="gaveta" aria-labelledby="gavetaTitulo" aria-hidden="true">
+<div class="gaveta" id="gaveta" role="dialog" aria-modal="true" aria-labelledby="gavetaTitulo" inert>
   <div class="gaveta-cab">
     <h2 id="gavetaTitulo">Sua lista de orçamento</h2>
     <button class="fechar" type="button" id="fecharLista" aria-label="Fechar lista">×</button>
@@ -311,7 +313,7 @@
       <p class="form-nota">Você será levado ao WhatsApp com a lista pronta. É só tocar em enviar.</p>
     </form>
   </div>
-</aside>
+</div><!-- /gaveta -->
 
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
